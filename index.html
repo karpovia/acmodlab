@@ -65,13 +65,16 @@
     }
     .links a { overflow-wrap: anywhere; }
     .vis {
-      position: absolute;
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 1px;
       height: 1px;
-      margin: -1px;
+      margin: 0;
       padding: 0;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
       border: 0;
     }
     .seg,
@@ -661,13 +664,35 @@
       };
       var form = document.getElementById("talk");
       if (!form) return;
+
+      function setTrack(value) {
+        var list = form.querySelectorAll("input[name='track']");
+        var i;
+        for (i = 0; i < list.length; i++) {
+          list[i].checked = value != null && list[i].value === value;
+        }
+      }
+
+      function currentTrack() {
+        var el = form.querySelector("input[name='track']:checked");
+        return el && el.value ? el.value : null;
+      }
+
       form.addEventListener("click", function (event) {
         var target = event.target;
         var label = target && target.closest ? target.closest("label[for]") : null;
-        if (!label || !label.closest("#sheet-offer")) return;
+        if (!label) return;
         var input = document.getElementById(label.getAttribute("for"));
-        if (!input || input.name !== "track" || !input.value || input.checked) return;
-        var block = document.getElementById(blocks[input.value]);
+        if (!input || input.name !== "track") return;
+        event.preventDefault();
+        var value = input.value || null;
+        if (value == null || currentTrack() === value) {
+          setTrack(null);
+          return;
+        }
+        setTrack(value);
+        if (!label.closest("#sheet-offer")) return;
+        var block = document.getElementById(blocks[value]);
         if (!block) return;
         window.setTimeout(function () {
           block.scrollIntoView({ behavior: "smooth", block: "start" });
